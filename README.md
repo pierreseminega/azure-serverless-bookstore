@@ -95,6 +95,19 @@ This project demonstrates practical experience with:
 - Monitoring Azure Functions through Application Insights.
 - Evaluating security, performance, scalability, and cost.
 
+
+## Documentation and Test Evidence
+
+Explore the technical implementation and validation results:
+
+- [Technical Implementation Report](docs/CST8917_Azure_Serverless_Bookstore_Portfolio_Report.docx)
+- [Test Results and Cloud Validation](docs/TEST_RESULTS.md)
+
+The report covers the architecture, eight Azure Functions, Azure integrations, deployment, security, cost considerations, testing, challenges, and lessons learned.
+
+The test summary distinguishes successful local tests from verified Azure cloud tests and outstanding validation items.
+
+
 ## Project Status
 
 Core application workflows and several Azure integrations have been implemented and tested. Remaining cloud validation items are documented in the project report.
