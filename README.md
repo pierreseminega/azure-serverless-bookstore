@@ -10,76 +10,7 @@ The project demonstrates cloud application development, event-driven integration
 
 ## Architecture
 
-flowchart TB
-Client["Bookstore Client / API Consumer"]
-
-    subgraph Azure["Microsoft Azure - Serverless Bookstore"]
-        subgraph Functions["Azure Functions - Python"]
-            F1["F1 - Book Search<br/>HTTP Trigger"]
-            F2["F2 - Checkout<br/>HTTP Trigger"]
-            F3["F3 - Payment Processing<br/>Service Bus Trigger"]
-            F4["F4 - Inventory Reservation<br/>Service Bus Trigger"]
-            F5["F5 - Customer Notifications<br/>Service Bus Trigger"]
-            F6["F6 - Book Cover Processing<br/>Blob Trigger - Event Grid Source"]
-            F7["F7 - Scheduled Tasks<br/>Timer Trigger"]
-            F8["F8 - Search Index Refresh<br/>Event Grid Trigger"]
-        end
-
-        DB[("Azure Database for PostgreSQL<br/>Bookstore Database")]
-
-        SB["Azure Service Bus<br/>Topic: order-events"]
-        SUB1["Subscription: payment"]
-        SUB2["Subscription: inventory"]
-        SUB3["Subscription: notifications"]
-
-        BlobIn[("Azure Blob Storage<br/>book-covers")]
-        BlobOut[("Azure Blob Storage<br/>processed-covers")]
-        BlobEvents["Storage Event Grid Events<br/>BlobCreated"]
-
-        CustomEG["Custom Event Grid Topic<br/>Bookstore Events"]
-
-        Search[("Azure AI Search<br/>books-index")]
-
-        Monitor["Application Insights<br/>Monitoring and Diagnostics"]
-    end
-
-    Client -->|"HTTP: Search Books"| F1
-    Client -->|"HTTP: Submit Order"| F2
-
-    F1 -->|"Read books"| DB
-    F2 -->|"Save order and items"| DB
-    F2 -->|"Publish order event"| SB
-
-    SB --> SUB1
-    SB --> SUB2
-    SB --> SUB3
-
-    SUB1 --> F3
-    SUB2 --> F4
-    SUB3 --> F5
-
-    F3 -->|"Save payment result"| DB
-    F4 -->|"Reserve stock and update order"| DB
-    F5 -->|"Save notification log"| DB
-
-    BlobIn -->|"Blob created"| BlobEvents
-    BlobEvents --> F6
-    F6 -->|"Write resized image"| BlobOut
-
-    F7 -->|"Scheduled queries and reports"| DB
-
-    CustomEG -->|"BookCreated / BookUpdated"| F8
-    F8 -->|"Retrieve book details"| DB
-    F8 -->|"Upsert book document"| Search
-
-    F1 -.-> Monitor
-    F2 -.-> Monitor
-    F3 -.-> Monitor
-    F4 -.-> Monitor
-    F5 -.-> Monitor
-    F6 -.-> Monitor
-    F7 -.-> Monitor
-    F8 -.-> Monitor
+    ![alt text](image.png)
 
 ### Architecture Highlights
 
