@@ -10,7 +10,7 @@ The project demonstrates cloud application development, event-driven integration
 
 ## Architecture
 
-    ![alt text](image.png)
+    ![Architecture Diagram](./images/diagram.png)
 
 ### Architecture Highlights
 
