@@ -10,7 +10,8 @@ The project demonstrates cloud application development, event-driven integration
 
 ## Architecture
 
-    ![Architecture Diagram](./images/diagram.png)
+<img width="4198" height="2280" alt="diagram" src="https://github.com/user-attachments/assets/559e67dd-de18-4e56-9634-e8af6de00227" />
+
 
 ### Architecture Highlights
 
