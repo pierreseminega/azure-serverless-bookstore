@@ -1,0 +1,10 @@
+[
+    {
+        "book_id": 2,
+        "title": "Cloud Computing with Azure",
+        "author": "Michael Brown",
+        "category": "Cloud Computing",
+        "price": 59.99,
+        "stock": 13
+    }
+]
