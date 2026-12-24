@@ -12,7 +12,6 @@ The project demonstrates cloud application development, event-driven integration
 
 <img width="4198" height="2280" alt="diagram" src="https://github.com/user-attachments/assets/559e67dd-de18-4e56-9634-e8af6de00227" />
 
-
 ### Architecture Highlights
 
 - **HTTP-based operations:** F1 and F2 handle book searches and customer checkout.
@@ -95,7 +94,6 @@ This project demonstrates practical experience with:
 - Monitoring Azure Functions through Application Insights.
 - Evaluating security, performance, scalability, and cost.
 
-
 ## Documentation and Test Evidence
 
 Explore the technical implementation and validation results:
@@ -106,7 +104,6 @@ Explore the technical implementation and validation results:
 The report covers the architecture, eight Azure Functions, Azure integrations, deployment, security, cost considerations, testing, challenges, and lessons learned.
 
 The test summary distinguishes successful local tests from verified Azure cloud tests and outstanding validation items.
-
 
 ## Project Status
 
