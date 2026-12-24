@@ -1,3 +1,8 @@
+![Python](https://img.shields.io/badge/Python-3.14-blue)
+![Microsoft Azure](https://img.shields.io/badge/Cloud-Microsoft%20Azure-0078D4)
+![Architecture](https://img.shields.io/badge/Architecture-Serverless-success)
+![Functions](https://img.shields.io/badge/Azure%20Functions-8-0078D4)
+
 # Azure Serverless Bookstore
 
 A cloud-based, event-driven e-commerce bookstore built with **Azure Functions, Python, PostgreSQL, Azure Service Bus, Azure Blob Storage, Azure Event Grid, and Azure AI Search**.
