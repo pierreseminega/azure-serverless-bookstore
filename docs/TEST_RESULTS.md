@@ -25,7 +25,7 @@ This page distinguishes local functional tests from cloud integration evidence. 
 |---|---|---|
 | Function deployment | Azure Function App reported all eight main Functions deployed and available; an additional `get_book_by_id` endpoint is also deployed | Passed |
 | F1 – Book Search | Initial PostgreSQL connection timeout was resolved by changing PostgreSQL server firewall settings; F1 was subsequently confirmed successful | **Passed** |
-| F2 – Checkout | Valid checkout accepted and published an order event; empty cart returned HTTP 400; invalid book ID returned HTTP 404 | **Passed – core cloud tests** |
+| F2 – Checkout | Valid checkout accepted and published an order event; empty cart returned HTTP 400; invalid book ID returned HTTP 404; insufficient stock returned HTTP 409; unknown customer returned HTTP 404 | **Passed – all five cloud scenarios** |
 | F3 – Payment | Application Insights recorded payment authorization and PostgreSQL persisted an `Authorized` payment record | **Passed – simulated payment** |
 | F4 – Inventory | Application Insights recorded successful inventory reservation with result `Reserved` | **Passed** |
 | F5 – Notifications | Notification log created with status `Simulated` | **Passed – no real email/SMS sent** |
@@ -45,7 +45,7 @@ The initial F1 cloud request failed because the Function App could not establish
 
 A valid cloud checkout was accepted and its event was processed by the Service Bus subscribers. F3 recorded payment status `Authorized`, F4 reported inventory reservation status `Reserved`, and F5 created a notification record with status `Simulated`.
 
-The final cloud test cycle also verified the empty-cart response (HTTP 400) and invalid-book response (HTTP 404). Insufficient-stock and unknown-customer scenarios passed local tests but were not re-run in this final cloud cycle.
+The final cloud test cycle also verified the empty-cart response (HTTP 400) and invalid-book response (HTTP 404). The final Azure tests also confirmed that an order exceeding available stock returned HTTP 409 Conflict and an unknown customer returned HTTP 404 Not Found. Together with the valid checkout, empty-cart (HTTP 400), and invalid-book (HTTP 404) tests, all five F2 scenarios passed in Azure.
 
 **Integration limitations:** Payment authorization is simulated; no live payment gateway or card data is used. F5 records a simulated notification and does not send a real email or SMS.
 
@@ -63,14 +63,13 @@ The `BookUpdated` event for book ID 2 updated the corresponding Azure AI Search 
 
 ## Overall interpretation
 
-All eight Functions have now been reported as successfully tested in Azure. The main checkout workflow demonstrates asynchronous processing across HTTP Functions, Service Bus, and PostgreSQL. The additional cloud workflows validate Blob Storage/Event Grid image processing, scheduled execution, and Azure AI Search refresh.
+All eight Functions have now been reported as successfully tested in Azure. F2 has passed all five cloud scenarios: valid checkout, empty cart, invalid book, insufficient stock, and unknown customer. The main checkout workflow demonstrates asynchronous processing across HTTP Functions, Service Bus, and PostgreSQL. The additional cloud workflows validate Blob Storage/Event Grid image processing, scheduled execution, and Azure AI Search refresh.
 
 The results should not be interpreted as production certification. In particular, F2's insufficient-stock and unknown-customer negative paths should be repeated in Azure if full cloud edge-case coverage is required. Payment and notification integrations remain simulated.
 
 ## Production hardening priorities
 
 1. Restrict PostgreSQL firewall access to required sources; consider private networking.
-2. Repeat F2 insufficient-stock and unknown-customer negative tests in Azure.
 3. Replace simulated payment and notification integrations only if real providers are required and approved.
 4. Add a transactional outbox for reliable order-event publication.
 5. Monitor Service Bus retries and dead-letter queues; define compensation for payment/inventory failures.
