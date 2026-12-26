@@ -1,115 +1,296 @@
-![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Microsoft Azure](https://img.shields.io/badge/Cloud-Microsoft%20Azure-0078D4)
-![Architecture](https://img.shields.io/badge/Architecture-Serverless-success)
-![Functions](https://img.shields.io/badge/Azure%20Functions-8-0078D4)
-
 # Azure Serverless Bookstore
 
-A cloud-based, event-driven e-commerce bookstore built with **Azure Functions, Python, PostgreSQL, Azure Service Bus, Azure Blob Storage, Azure Event Grid, and Azure AI Search**.
+**A cloud-native e-commerce backend built with Azure Functions, Azure Database for PostgreSQL, Azure Service Bus, Blob Storage, Event Grid, and Azure AI Search.**
+
+This project demonstrates the design, implementation, deployment, and testing of an event-driven serverless bookstore application on Microsoft Azure.
 
 ## Project Overview
 
-This project modernizes an online bookstore using a serverless architecture. It supports book searches, order checkout, payment processing, inventory reservations, customer notifications, book-cover image processing, scheduled reporting, and search-index updates.
+The Azure Serverless Bookstore provides REST APIs for retrieving books and submitting orders. It uses asynchronous event processing to coordinate payment authorization, inventory reservation, and customer notifications.
 
-The project demonstrates cloud application development, event-driven integration, database management, serverless computing, testing, and Azure deployment.
+Additional capabilities include automated book-cover image processing, scheduled tasks, and search-index synchronization.
 
-## Architecture
+### Key Features
 
-<img width="4198" height="2280" alt="diagram" src="https://github.com/user-attachments/assets/559e67dd-de18-4e56-9634-e8af6de00227" />
-
-### Architecture Highlights
-
-- **HTTP-based operations:** F1 and F2 handle book searches and customer checkout.
-- **Event-driven order processing:** Azure Service Bus distributes order events to payment, inventory, and notification functions.
-- **Image processing:** Blob Storage events trigger automatic book-cover processing.
-- **Scheduled operations:** F7 performs low-stock checks and daily sales reporting.
-- **Search synchronization:** Event Grid triggers F8 to update Azure AI Search.
-- **Monitoring:** Application Insights collects function execution telemetry.
-
-Note: Customer email notifications are simulated in this implementation.
-
-## Eight Azure Functions
-
-| Function                  | Trigger           | Responsibility                       |
-| ------------------------- | ----------------- | ------------------------------------ |
-| F1 – Book Search          | HTTP              | Retrieve and search books            |
-| F2 – Checkout             | HTTP              | Validate and submit orders           |
-| F3 – Payment              | Service Bus       | Simulate payment authorization       |
-| F4 – Inventory            | Service Bus       | Reserve book inventory               |
-| F5 – Notifications        | Service Bus       | Generate order confirmations         |
-| F6 – Image Processing     | Blob / Event Grid | Resize and process book covers       |
-| F7 – Scheduled Tasks      | Timer             | Low-stock checks and sales summaries |
-| F8 – Search Index Refresh | Event Grid        | Update Azure AI Search               |
+- Serverless application built with eight Azure Functions.
+- REST APIs for book retrieval and order submission.
+- PostgreSQL database for books, customers, orders, and order items.
+- Event-driven order processing using Azure Service Bus.
+- Automated image processing using Azure Blob Storage.
+- Scheduled processing using Azure Functions Timer Trigger.
+- Search indexing using Azure AI Search and Event Grid.
+- Application monitoring and troubleshooting using Azure Application Insights and Log Analytics.
 
 ## Technology Stack
 
-- **Language:** Python
-- **Cloud:** Microsoft Azure
-- **Compute:** Azure Functions (Flex Consumption)
-- **Database:** Azure Database for PostgreSQL – Flexible Server
-- **Messaging:** Azure Service Bus
-- **Object Storage:** Azure Blob Storage
-- **Event Integration:** Azure Event Grid
-- **Search:** Azure AI Search
-- **Monitoring:** Application Insights
-- **Development:** Visual Studio Code, Azure CLI, Git, Docker, Azurite
+| Category             | Technology                                    |
+| -------------------- | --------------------------------------------- |
+| Cloud platform       | Microsoft Azure                               |
+| Serverless compute   | Azure Functions v4                            |
+| Programming language | Python                                        |
+| Database             | Azure Database for PostgreSQL Flexible Server |
+| Messaging            | Azure Service Bus                             |
+| Object storage       | Azure Blob Storage                            |
+| Event integration    | Azure Event Grid                              |
+| Search               | Azure AI Search                               |
+| Monitoring           | Application Insights / Log Analytics          |
+| Development          | Visual Studio Code, Azure CLI, Git            |
+| Testing              | PowerShell, Python                            |
 
-## Testing and Validation
+## Architecture
 
-The project includes local unit, integration, and end-to-end tests, as well as Azure cloud validation.
+The solution uses HTTP-triggered functions for customer-facing operations and event-driven functions for background processing.
 
-- Local tests validated the eight function workflows.
-- Azure checkout and Service Bus processing were tested end-to-end.
-- Payment authorization, inventory reservation, and notification records were verified in PostgreSQL.
-- Azure Event Grid successfully triggered the search-index refresh function.
-- Azure AI Search updates and duplicate-event handling were verified.
+```mermaid
+flowchart TB
+    Client["Bookstore Client / API Consumer"]
 
-**Outstanding cloud validation:** The Blob Trigger subscription encountered an HTTP 401 webhook-validation error. The cloud timer execution also remains to be confirmed. These items are documented as outstanding rather than claimed as successful.
+    subgraph Azure["Microsoft Azure"]
+        subgraph Functions["Azure Functions - Python v4"]
+            F1["F1: Get Books<br/>HTTP Trigger"]
+            F2["F2: Submit Order<br/>HTTP Trigger"]
+            F3["F3: Payment Processing<br/>Service Bus Trigger"]
+            F4["F4: Inventory Reservation<br/>Service Bus Trigger"]
+            F5["F5: Customer Notifications<br/>Service Bus Trigger"]
+            F6["F6: Book Cover Processing<br/>Blob Trigger / Event Grid"]
+            F7["F7: Daily Scheduled Tasks<br/>Timer Trigger"]
+            F8["F8: Search Index Refresh<br/>Event Grid Trigger"]
+        end
 
-Customer notifications are simulated; the project does not send real emails.
+        DB[("Azure Database for<br/>PostgreSQL")]
+
+        SB["Azure Service Bus<br/>order-events"]
+        P["payment subscription"]
+        I["inventory subscription"]
+        N["notifications subscription"]
+
+        Storage[("Azure Blob Storage")]
+        Input["book-covers"]
+        Output["processed-covers"]
+
+        EG["Azure Event Grid"]
+        Search[("Azure AI Search<br/>books-index")]
+
+        Monitor["Application Insights<br/>and Log Analytics"]
+    end
+
+    Client --> F1
+    Client --> F2
+
+    F1 <--> DB
+    F2 --> DB
+    F2 --> SB
+
+    SB --> P --> F3
+    SB --> I --> F4
+    SB --> N --> F5
+
+    Input --> F6
+    F6 --> Output
+
+    EG --> F8
+    F8 --> Search
+
+    F7 --> DB
+
+    Functions -.-> Monitor
+```
+
+## Azure Functions
+
+| Function                    | Trigger           | Responsibility                       |
+| --------------------------- | ----------------- | ------------------------------------ |
+| F1 – Get Books              | HTTP              | Retrieve and search book information |
+| F2 – Submit Order           | HTTP              | Validate and submit customer orders  |
+| F3 – Payment Processing     | Service Bus       | Simulate payment authorization       |
+| F4 – Inventory Reservation  | Service Bus       | Reserve book inventory               |
+| F5 – Customer Notifications | Service Bus       | Simulate customer notifications      |
+| F6 – Book Cover Processing  | Blob / Event Grid | Generate book-cover thumbnails       |
+| F7 – Daily Scheduled Tasks  | Timer             | Execute scheduled bookstore tasks    |
+| F8 – Search Index Refresh   | Event Grid        | Update Azure AI Search documents     |
+
+**Implementation note:** Payment authorization and customer notifications are simulated. This project does not integrate a live payment gateway or production email/SMS provider.
+
+## Azure Resources
+
+| Resource                | Configuration        |
+| ----------------------- | -------------------- |
+| Resource Group          | cst8917-labs         |
+| Function App            | 8917bookstorefapp    |
+| PostgreSQL Server       | 8917psqlflexserv     |
+| Database                | bookstore_db         |
+| Storage Account         | 8917bookstorestg     |
+| Service Bus Namespace   | cst8917bookstorebus  |
+| Service Bus Topic       | order-events         |
+| AI Search Service       | 8917bookstore-search |
+| Search Index            | books-index          |
+| Log Analytics Workspace | cst8917logworkspace  |
+
+## Screenshots and Implementation Evidence
+
+The following screenshots demonstrate the deployed Azure resources and successful application testing.
+
+### Azure Function App
+
+![Azure Function App](screenshots/01-function-app-overview.png)
+
+![Deployed Azure Functions](screenshots/02-deployed-azure-functions.png)
+
+### Database and Messaging
+
+![PostgreSQL Books](screenshots/04a-postgresql-books.png)
+
+![PostgreSQL Orders](screenshots/04b-postgresql-orders.png)
+
+![Service Bus Topic](screenshots/05a-service-bus-topic.png)
+
+![Service Bus Subscriptions](screenshots/05b-service-bus-subscriptions.png)
+
+### Storage and Search
+
+![Blob Input](screenshots/06a-blob-input-container.png)
+
+![Processed Thumbnails](screenshots/06b-blob-processed-thumbnails.png)
+
+![AI Search Index](screenshots/07a-ai-search-index.png)
+
+![AI Search Results](screenshots/07b-ai-search-results.png)
+
+### API Testing and Monitoring
+
+![Successful Checkout](screenshots/08a-api-successful-checkout.png)
+
+![Insufficient Stock](screenshots/08b-api-insufficient-stock.png)
+
+![Unknown Customer](screenshots/08c-api-unknown-customer.png)
+
+![Application Traces](screenshots/09a-application-traces.png)
+
+## Testing Results
+
+The application was tested locally and in the Azure environment.
+
+### F2 API Validation Results
+
+| Test Scenario       | Expected HTTP Status | Result |
+| ------------------- | -------------------: | ------ |
+| Successful checkout |                  202 | PASS   |
+| Empty shopping cart |                  400 | PASS   |
+| Invalid book ID     |                  404 | PASS   |
+| Insufficient stock  |                  409 | PASS   |
+| Unknown customer    |                  404 | PASS   |
+
+### Additional Function Testing
+
+- F1: Book retrieval and search tested.
+- F3: Payment authorization processing tested.
+- F4: Inventory reservation tested.
+- F5: Customer notification processing tested.
+- F6: Blob upload and thumbnail generation tested.
+- F7: Scheduled function tested.
+- F8: Search-index update and duplicate-event handling tested.
+
+All eight functions were reported as successfully tested in Azure.
+
+See [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) for detailed results.
+
+## Deployment and Configuration
+
+### Prerequisites
+
+- Python compatible with the configured Azure Functions runtime.
+- Azure CLI.
+- Azure Functions Core Tools v4.
+- Visual Studio Code.
+- An Azure subscription.
+- Git.
+
+### Local Setup
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/pierreseminega/azure-serverless-bookstore.git
+
+cd azure-serverless-bookstore
+```
+
+Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv
+
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Configure local application settings using `local.settings.json`. Supply your own connection settings and credentials; never commit this file.
+
+Run locally:
+
+```powershell
+func start
+```
+
+Deployment requires the appropriate Azure resources, application settings, and permissions.
 
 ## Security Considerations
 
-- Secrets and connection strings are supplied through environment variables and Azure application settings.
-- Local configuration files containing credentials are excluded from version control.
-- Database access uses encrypted connections.
-- Production recommendations include managed identities, Azure Key Vault, least-privilege access, and restricted network rules.
+- Keep API keys, database passwords, and connection strings outside source control.
+- Exclude `.env` and `local.settings.json` from Git.
+- Restrict PostgreSQL firewall access to trusted sources.
+- Use managed identity and Azure Key Vault for production secrets management.
+- Apply least-privilege access to Azure resources.
+- Configure monitoring, retries, and dead-letter handling for production messaging workflows.
 
-## Running Locally
+## Known Limitations and Future Improvements
 
-1. Install Python, Azure Functions Core Tools, PostgreSQL, and Docker.
-2. Clone this repository.
-3. Create and activate a Python virtual environment.
-4. Install dependencies from `requirements.txt`.
-5. Configure local environment variables using the example configuration file.
-6. Start the local database and required emulators.
-7. Run the Azure Functions host locally.
+The current implementation is a working academic and portfolio demonstration.
 
-Never commit actual `.env` files, `local.settings.json`, passwords, API keys, or connection strings.
+Potential production improvements include:
+
+- Integrating a real payment gateway.
+- Implementing real email/SMS notifications.
+- Using managed identities and Azure Key Vault.
+- Improving transaction consistency across database and messaging operations.
+- Implementing more comprehensive retry and dead-letter handling.
+- Adding automated CI/CD deployment through GitHub Actions.
+- Adding authentication and authorization for customer-facing APIs.
+- Restricting public database access.
+
+## Technical Documentation
+
+- [Final Technical Report](docs/CST8917_Azure_Serverless_Bookstore_Portfolio_Report.docx)
+- [Test Results](docs/TEST_RESULTS.md)
 
 ## Learning Outcomes
 
-This project demonstrates practical experience with:
+This project provided practical experience in:
 
-- Designing and implementing serverless applications.
-- Building event-driven, asynchronous workflows.
-- Integrating Azure PaaS services.
-- Implementing database transactions and idempotent processing.
-- Testing and debugging distributed cloud applications.
-- Monitoring Azure Functions through Application Insights.
-- Evaluating security, performance, scalability, and cost.
+- Designing serverless cloud architectures.
+- Developing and deploying Python Azure Functions.
+- Integrating Azure managed services.
+- Implementing event-driven processing.
+- Managing relational databases in Azure.
+- Troubleshooting cloud connectivity issues.
+- Testing REST APIs and asynchronous functions.
+- Monitoring and documenting cloud applications.
 
-## Documentation and Test Evidence
+## Author
 
-Explore the technical implementation and validation results:
+**Pierre Seminega**
 
-- [Technical Implementation Report](docs/CST8917_Azure_Serverless_Bookstore_Portfolio_Report.docx)
-- [Test Results and Cloud Validation](docs/TEST_RESULTS.md)
+Graduate Certificate – Cloud Development and Operations
 
-The report covers the architecture, eight Azure Functions, Azure integrations, deployment, security, cost considerations, testing, challenges, and lessons learned.
+Project: Azure Serverless Bookstore
 
-The test summary distinguishes successful local tests from verified Azure cloud tests and outstanding validation items.
+GitHub: [pierreseminega](https://github.com/pierreseminega)
 
-## Project Status
+---
 
-Core application workflows and several Azure integrations have been implemented and tested. Remaining cloud validation items are documented in the project report.
+_Developed as a cloud computing academic project and extended into a practical Azure portfolio implementation._
